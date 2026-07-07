@@ -51,9 +51,19 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+.task-item--overdue .task-item__text {
+  color: #c0392b;
+  font-weight: 600;
+}
+
 .task-item--done .task-item__text {
   text-decoration: line-through;
   color: #888;
+  font-weight: normal;
+}
+
+.task-item__due-date {
+  font-size: 0.9rem;
 }
 
 .task-item__delete {

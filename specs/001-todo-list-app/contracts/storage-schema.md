@@ -8,10 +8,14 @@ The app's only external interface is the browser's `localStorage`.
 
 ```json
 [
-  { "id": "1a2b3c", "text": "Buy milk", "done": false, "createdAt": 1750000000000 },
-  { "id": "4d5e6f", "text": "Walk the dog", "done": true, "createdAt": 1750000005000 }
+  { "id": "1a2b3c", "text": "Buy milk", "done": false, "createdAt": 1750000000000, "dueDate": "2026-07-10" },
+  { "id": "4d5e6f", "text": "Walk the dog", "done": true, "createdAt": 1750000005000, "dueDate": null }
 ]
 ```
+
+`dueDate` is either a `YYYY-MM-DD` string or `null` (FR-010, FR-011). Tasks written before this
+amendment have no `dueDate` field at all; the read contract below treats a missing field the same
+as `null`.
 
 ## Read Contract
 
@@ -21,7 +25,7 @@ The app's only external interface is the browser's `localStorage`.
 
 ## Write Contract
 
-- Every add, toggle, or delete operation writes the full updated array back to the same key,
-  JSON-serialized, immediately after the in-memory change (satisfies FR-006).
+- Every add, toggle, delete, or due-date change writes the full updated array back to the same key,
+  JSON-serialized, immediately after the in-memory change (satisfies FR-006, FR-014).
 - Writes are synchronous (`localStorage.setItem`); no batching or debouncing required at this scale
   (Scale/Scope: tens to low hundreds of tasks).

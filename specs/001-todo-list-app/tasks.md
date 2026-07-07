@@ -19,8 +19,12 @@ implementation and testing of each story.
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: Can run in parallel (different files, no dependencies)
-- **[Story]**: Which user story this task belongs to (US1, US2, US3, US4)
+- **[Story]**: Which user story this task belongs to (US1, US2, US3, US4, US5)
 - Paths are relative to the repository root (single static frontend project, no `src/` split — see plan.md)
+
+**Amendment (2026-07-07)**: User Story 5 (due dates + overdue highlighting) and its Polish tasks
+were appended below as Phases 8-9. Existing task IDs (T001-T027) are unchanged and stay checked off
+— see plan.md's Amendment note and spec.md's User Story 5 for the source requirements.
 
 ---
 
@@ -140,6 +144,40 @@ implementation and testing of each story.
 
 ---
 
+## Phase 8: User Story 5 - Set a Due Date and See Overdue Tasks (Priority: P2)
+
+**Goal**: A user can set, change, or clear a due date on any task; any not-done task whose due date has passed is highlighted in red, and this stays correct across refreshes.
+
+**Independent Test**: Add a task with a due date in the past and confirm it is highlighted red; add one with a due date today/in the future (or none) and confirm it is not; mark the overdue task done and confirm the highlight disappears.
+
+### Tests for User Story 5
+
+- [X] T028 [P] [US5] Unit tests for `setDueDate(list, id, dueDate)` in `tests/tasks.test.js`: sets `dueDate` on the matching task to a given `YYYY-MM-DD` string, clears it back to `null` when passed `null`, is a no-op for an unknown `id`, does not mutate the input array, preserves order (FR-010, FR-011) — write these to FAIL first, per `contracts/tasks-module-api.md`
+- [X] T029 [P] [US5] Unit tests for `isOverdue(task, today)` in `tests/tasks.test.js`: returns `true` only when `dueDate` is set, `done` is `false`, and `dueDate < today`; returns `false` when `dueDate` is `null`, when `done` is `true` even with a past `dueDate`, and when `dueDate` equals or is after `today` (FR-012, FR-013, Edge Cases: due date exactly today) — write these to FAIL first, per `contracts/tasks-module-api.md`
+
+### Implementation for User Story 5
+
+- [X] T030 [US5] Implement `setDueDate(list, id, dueDate)` in `js/tasks.js` per `contracts/tasks-module-api.md`, making T028 pass (depends on: T028)
+- [X] T031 [US5] Implement `isOverdue(task, today)` in `js/tasks.js` per `contracts/tasks-module-api.md`, making T029 pass (depends on: T029)
+- [X] T032 [US5] Add a due-date `<input type="date">` control to the add form in `index.html`, and render one per task (pre-filled with the task's current `dueDate`, or empty) in `renderTaskList` in `js/ui.js` (depends on: T004, T010)
+- [X] T033 [P] [US5] Add a `.task-item--overdue` rule (red highlight) to `css/styles.css` (depends on: T002)
+- [X] T034 [US5] Update `renderTaskList` in `js/ui.js` to accept today's date string as a parameter, call `isOverdue` for each task, and apply the `.task-item--overdue` class when it returns `true` (depends on: T031, T033)
+- [X] T035 [US5] Wire the due-date control in `js/ui.js`/`js/app.js`: on change, call `setDueDate`, update the in-memory list, persist via `js/storage.js` `saveRaw` (FR-014); compute today's date once in `js/app.js` and pass it into every `renderTaskList` call (initial load, add, toggle, delete, and due-date change) (depends on: T030, T032, T034, T005)
+
+**Checkpoint**: All five user stories are independently functional — due dates can be set/cleared and overdue tasks are highlighted red, correctly surviving a refresh.
+
+---
+
+## Phase 9: Polish & Cross-Cutting Concerns (Amendment)
+
+**Purpose**: Edge cases and final validation for the due-date/overdue amendment
+
+- [X] T036 [P] Verify in `css/styles.css` that a task which is both done and past its due date is styled only as done (strikethrough), never as overdue/red (Edge Cases: done task with a past due date is never highlighted)
+- [X] T037 Run `node --test` and confirm every unit test — including the new T028/T029 tests — passes
+- [X] T038 Manually execute the "Due date & overdue highlighting" scenario added to `quickstart.md` in a browser and confirm expected outcomes
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -150,7 +188,9 @@ implementation and testing of each story.
 - **User Story 2 (Phase 4)**: Depends on Foundational; reuses `renderTaskList` from US1 (T010) but has no other cross-story dependency
 - **User Story 3 (Phase 5)**: Depends on Foundational; reuses `renderTaskList` from US1 (T010)
 - **User Story 4 (Phase 6)**: Depends on Foundational; independent of US2/US3 logic, only needs the storage wrapper (T005) and the app entry point stub (T006)
-- **Polish (Phase 7)**: Depends on all four user stories being complete
+- **Polish (Phase 7)**: Depends on all four original user stories being complete
+- **User Story 5 (Phase 8)**: Depends on Foundational only; reuses `renderTaskList` (T010) and `js/storage.js` (T005) but has no logic dependency on US2/US3/US4
+- **Polish — Amendment (Phase 9)**: Depends on User Story 5 (Phase 8) being complete
 
 ### Within Each User Story
 
@@ -162,7 +202,9 @@ implementation and testing of each story.
 
 - T002 and T003 (Setup) can run in parallel
 - T007 and T008 (US1 tests) can run in parallel with each other
-- Once Foundational (Phase 2) is done, the four stories' *test* tasks (T007/T008, T013, T017, T021) can all be written in parallel since each targets a distinct function in `js/tasks.js`
+- Once Foundational (Phase 2) is done, the five stories' *test* tasks (T007/T008, T013, T017, T021, T028/T029) can all be written in parallel since each targets a distinct function in `js/tasks.js`
+- T028 and T029 (US5 tests) can run in parallel with each other
+- T033 (CSS rule) can run in parallel with T030/T031 (core logic) since they touch different files
 - Implementation tasks within a story are mostly sequential (core logic → UI → wiring) because they touch the same files in sequence
 
 ---
@@ -195,6 +237,8 @@ Task: "Unit tests for addTask(list, task) in tests/tasks.test.js"
 4. Add User Story 3 → validate → tasks can be deleted
 5. Add User Story 4 → validate → the full list now survives a page refresh
 6. Polish → validate every scenario in `quickstart.md`
+7. Add User Story 5 → validate → due dates can be set/cleared and overdue tasks are highlighted red
+8. Polish (Amendment) → validate the new `quickstart.md` due-date scenario and the done+overdue edge case
 
 ---
 
@@ -204,4 +248,4 @@ Task: "Unit tests for addTask(list, task) in tests/tasks.test.js"
 - [Story] label maps each task to its user story for traceability back to spec.md
 - Commit after each task or logical group
 - Stop at any checkpoint to validate a story independently before continuing
-- Total: 27 tasks across Setup, Foundational, 4 user stories, and Polish
+- Total: 38 tasks across Setup, Foundational, 5 user stories, and two Polish phases (27 original + 11 added in the 2026-07-07 due-date/overdue amendment)

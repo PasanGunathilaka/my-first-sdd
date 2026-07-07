@@ -5,15 +5,29 @@ import {
   toggleTask,
   deleteTask,
   parseStoredTasks,
+  setDueDate,
 } from './tasks.js';
 import { loadRaw, saveRaw } from './storage.js';
 
+function getTodayString() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 let tasks = parseStoredTasks(loadRaw());
 
-renderTaskList(tasks);
+function render() {
+  renderTaskList(tasks, getTodayString());
+}
+
+render();
 
 const form = document.getElementById('task-form');
 const input = document.getElementById('task-input');
+const dueDateInput = document.getElementById('task-due-date-input');
 const list = document.getElementById('task-list');
 
 function persist() {
@@ -29,20 +43,34 @@ form.addEventListener('submit', (event) => {
   }
 
   tasks = addTask(tasks, task);
+  if (dueDateInput.value !== '') {
+    tasks = setDueDate(tasks, task.id, dueDateInput.value);
+  }
+
   input.value = '';
-  renderTaskList(tasks);
+  dueDateInput.value = '';
+  render();
   persist();
 });
 
 list.addEventListener('change', (event) => {
-  if (!event.target.classList.contains('task-item__toggle')) {
+  const id = event.target.closest('.task-item')?.dataset.id;
+  if (!id) {
     return;
   }
 
-  const id = event.target.closest('.task-item').dataset.id;
-  tasks = toggleTask(tasks, id);
-  renderTaskList(tasks);
-  persist();
+  if (event.target.classList.contains('task-item__toggle')) {
+    tasks = toggleTask(tasks, id);
+    render();
+    persist();
+    return;
+  }
+
+  if (event.target.classList.contains('task-item__due-date')) {
+    tasks = setDueDate(tasks, id, event.target.value === '' ? null : event.target.value);
+    render();
+    persist();
+  }
 });
 
 list.addEventListener('click', (event) => {
@@ -52,6 +80,6 @@ list.addEventListener('click', (event) => {
 
   const id = event.target.closest('.task-item').dataset.id;
   tasks = deleteTask(tasks, id);
-  renderTaskList(tasks);
+  render();
   persist();
 });

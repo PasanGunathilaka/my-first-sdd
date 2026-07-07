@@ -6,6 +6,8 @@ import {
   toggleTask,
   deleteTask,
   parseStoredTasks,
+  setDueDate,
+  isOverdue,
 } from '../js/tasks.js';
 
 test('createTask returns a not-done task for valid text', () => {
@@ -120,4 +122,70 @@ test('parseStoredTasks returns [] for invalid JSON', () => {
 
 test('parseStoredTasks returns [] for a non-array JSON value', () => {
   assert.deepEqual(parseStoredTasks('{"not":"an array"}'), []);
+});
+
+test('createTask starts with a null dueDate', () => {
+  const task = createTask('Buy milk');
+  assert.equal(task.dueDate, null);
+});
+
+test('setDueDate sets dueDate on the matching task', () => {
+  const task = createTask('Buy milk');
+  const result = setDueDate([task], task.id, '2026-07-10');
+  assert.equal(result[0].dueDate, '2026-07-10');
+});
+
+test('setDueDate clears dueDate when passed null', () => {
+  const task = createTask('Buy milk');
+  const withDate = setDueDate([task], task.id, '2026-07-10');
+  const cleared = setDueDate(withDate, task.id, null);
+  assert.equal(cleared[0].dueDate, null);
+});
+
+test('setDueDate is a no-op for an unknown id', () => {
+  const task = createTask('Buy milk');
+  const list = [task];
+  const result = setDueDate(list, 'unknown-id', '2026-07-10');
+  assert.deepEqual(result, list);
+});
+
+test('setDueDate does not mutate the input array or task', () => {
+  const task = createTask('Buy milk');
+  const list = [task];
+  setDueDate(list, task.id, '2026-07-10');
+  assert.equal(list[0].dueDate, null);
+  assert.equal(task.dueDate, null);
+});
+
+test('setDueDate preserves order', () => {
+  const first = createTask('First');
+  const second = createTask('Second');
+  const list = [first, second];
+  const result = setDueDate(list, second.id, '2026-07-10');
+  assert.deepEqual(result.map((t) => t.id), [first.id, second.id]);
+});
+
+test('isOverdue is true for a not-done task with a past due date', () => {
+  const task = { ...createTask('Buy milk'), dueDate: '2026-07-01' };
+  assert.equal(isOverdue(task, '2026-07-07'), true);
+});
+
+test('isOverdue is false when dueDate is null', () => {
+  const task = createTask('Buy milk');
+  assert.equal(isOverdue(task, '2026-07-07'), false);
+});
+
+test('isOverdue is false when the task is done, even with a past due date', () => {
+  const task = { ...createTask('Buy milk'), dueDate: '2026-07-01', done: true };
+  assert.equal(isOverdue(task, '2026-07-07'), false);
+});
+
+test('isOverdue is false when dueDate is exactly today', () => {
+  const task = { ...createTask('Buy milk'), dueDate: '2026-07-07' };
+  assert.equal(isOverdue(task, '2026-07-07'), false);
+});
+
+test('isOverdue is false when dueDate is in the future', () => {
+  const task = { ...createTask('Buy milk'), dueDate: '2026-07-10' };
+  assert.equal(isOverdue(task, '2026-07-07'), false);
 });

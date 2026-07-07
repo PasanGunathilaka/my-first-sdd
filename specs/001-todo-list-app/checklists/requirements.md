@@ -2,6 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-07-06
+**Re-validated**: 2026-07-07 — after adding due dates and overdue highlighting (User Story 5, FR-010–FR-014, SC-005–SC-006)
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -33,4 +34,8 @@
 
 - All checklist items passed on first validation pass. No [NEEDS CLARIFICATION] markers were needed;
   reasonable defaults (single-user, local persistence, no auth) are documented in the Assumptions section.
+- Re-validated after the 2026-07-07 amendment (due dates + overdue highlighting): still all pass. New
+  reasonable defaults (date-only due dates, local-device-date overdue comparison, due dates remain
+  editable even though task text is not) are documented in the Assumptions section — no
+  [NEEDS CLARIFICATION] markers were needed.
 - Ready for `/speckit-clarify` (optional) or `/speckit-plan`.

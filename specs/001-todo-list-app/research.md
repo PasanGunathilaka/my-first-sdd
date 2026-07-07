@@ -39,3 +39,18 @@ Simplicity and "no frameworks" — it is a dev-time tool, not something shipped 
 
 **Alternatives considered**: Jest/Vitest — rejected, an extra dependency not needed for a handful of
 pure-function unit tests.
+
+## Decision (Amendment 2026-07-07): Due date as a plain ISO date string, overdue via direct string/date comparison
+
+**Rationale**: User explicitly asked to keep the existing stack and compare against today's date to
+detect overdue. Storing the due date as an ISO `YYYY-MM-DD` string keeps it JSON-serializable for
+`localStorage` (same schema shape as the rest of `Task`) and directly string-comparable with an ISO
+"today" string — no `Date` parsing/timezone math needed for the overdue check itself. The
+`isOverdue(task, today)` function takes `today` as a parameter (rather than calling `new Date()`
+internally) so it stays pure and deterministic for unit tests.
+
+**Alternatives considered**: Storing due date as a `Date` object or timestamp — rejected, `Date`
+objects aren't directly JSON-serializable/comparable the same way and add timezone edge cases with
+no benefit at this scope (date-only, no time-of-day per spec Assumptions). A date-handling library
+(e.g. `date-fns`, `dayjs`) — rejected, unnecessary dependency for a single same-day-boundary string
+comparison; violates "no frameworks"/Simplicity for no real gain.

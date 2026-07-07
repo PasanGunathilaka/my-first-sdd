@@ -27,6 +27,11 @@ Follow these to confirm the feature works end-to-end (maps to spec.md User Stori
 4. **Persistence** (US4): Add a few tasks, mark some done, then refresh the page. Confirm all
    tasks reappear with the same text and done/not-done status, in original creation order.
    Delete a task, refresh again — confirm the deleted task does not reappear.
+5. **Due date & overdue highlighting** (US5): Add a task and set a due date in the past — confirm
+   it is highlighted in red. Add another task with a due date of today or in the future — confirm
+   it is not highlighted. Mark the overdue task done — confirm the red highlight disappears. Clear
+   the due date from a still-overdue task — confirm the highlight disappears. Refresh the page —
+   confirm the due dates and highlighting are unchanged (FR-014).
 
 ## Run Unit Tests
 
@@ -37,5 +42,5 @@ the DOM:
 node --test
 ```
 
-Expected: all tests pass, covering `createTask`, `addTask`, `toggleTask`, `deleteTask`, and
-`parseStoredTasks` per the contract in `contracts/tasks-module-api.md`.
+Expected: all tests pass, covering `createTask`, `addTask`, `toggleTask`, `deleteTask`,
+`parseStoredTasks`, `setDueDate`, and `isOverdue` per the contract in `contracts/tasks-module-api.md`.

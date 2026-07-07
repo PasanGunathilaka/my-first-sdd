@@ -18,6 +18,7 @@ export function createTask(text) {
     text: trimmed,
     done: false,
     createdAt: Date.now(),
+    dueDate: null,
   };
 }
 
@@ -47,5 +48,22 @@ export function parseStoredTasks(raw) {
     return [];
   }
 
-  return Array.isArray(parsed) ? parsed : [];
+  if (!Array.isArray(parsed)) {
+    return [];
+  }
+
+  return parsed.map((task) => ({
+    dueDate: null,
+    ...task,
+  }));
+}
+
+export function setDueDate(list, id, dueDate) {
+  return list.map((task) =>
+    task.id === id ? { ...task, dueDate } : task
+  );
+}
+
+export function isOverdue(task, today) {
+  return task.dueDate !== null && task.done === false && task.dueDate < today;
 }

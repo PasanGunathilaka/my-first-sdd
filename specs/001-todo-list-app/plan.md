@@ -14,6 +14,12 @@ JavaScript — no frameworks — using browser `localStorage` for persistence. C
 toggle, delete, parse-from-storage) is implemented as pure, DOM-independent functions so it can be
 unit tested per Constitution Principle II, while a thin UI layer wires that logic to the DOM.
 
+**Amendment (2026-07-07)**: Adds an optional due date per task and red highlighting of overdue
+(past-due, not-done) tasks. Keeps the existing stack unchanged — plain HTML/CSS/JS, `localStorage`.
+The due date is stored alongside the existing task fields (see `data-model.md`), and "overdue" is
+computed with a pure, DOM-independent comparison function (today's date vs. the task's due date)
+so it stays unit-testable per Constitution Principle II, exactly like the existing core logic.
+
 ## Technical Context
 
 **Language/Version**: JavaScript (ES2020+), HTML5, CSS3 — no transpilation/build step.
@@ -22,7 +28,7 @@ unit tested per Constitution Principle II, while a thin UI layer wires that logi
 
 **Storage**: Browser `localStorage` (client-side, per-browser/device — see `contracts/storage-schema.md`).
 
-**Testing**: Node's built-in test runner (`node --test`) for the pure core-logic module (`js/tasks.js`); manual browser walkthrough for DOM/UI wiring (see `quickstart.md`).
+**Testing**: Node's built-in test runner (`node --test`) for the pure core-logic module (`js/tasks.js`), including the overdue-comparison function (tested with an injected "today" so results are deterministic regardless of the machine clock); manual browser walkthrough for DOM/UI wiring (see `quickstart.md`).
 
 **Target Platform**: Modern desktop and mobile web browsers; static files only, no server required.
 
@@ -40,9 +46,9 @@ unit tested per Constitution Principle II, while a thin UI layer wires that logi
 
 | Principle | Check | Result |
 |-----------|-------|--------|
-| I. Clean Code | Logic split into small, single-purpose modules (`storage.js`, `tasks.js`, `ui.js`, `app.js`); no build-step obscurity. | PASS |
-| II. Test-First for Core Logic | `js/tasks.js` (add/toggle/delete/parse) is pure and DOM-independent, unit tested via `node --test` before being wired into the UI. | PASS |
-| III. Simplicity | No framework, no bundler, no backend, no database — the simplest structure that satisfies the spec. | PASS |
+| I. Clean Code | Logic split into small, single-purpose modules (`storage.js`, `tasks.js`, `ui.js`, `app.js`); no build-step obscurity. Due-date/overdue logic added to the same `tasks.js` module, no new abstraction layer. | PASS |
+| II. Test-First for Core Logic | `js/tasks.js` (add/toggle/delete/parse, plus the new `setDueDate`/`isOverdue`) is pure and DOM-independent, unit tested via `node --test` before being wired into the UI. | PASS |
+| III. Simplicity | No framework, no bundler, no backend, no database — the simplest structure that satisfies the spec. Overdue detection is a plain date comparison, no date library added. | PASS |
 
 No violations identified. Complexity Tracking table not needed.
 
@@ -80,6 +86,10 @@ tests/
 `backend/`, or `frontend/` split, since there is no backend and no build step. Core logic lives in
 `js/tasks.js`, kept free of DOM/storage access so it satisfies Constitution Principle II via plain
 Node-based unit tests in `tests/`, while `js/ui.js` and `js/app.js` handle browser wiring.
+
+**Amendment**: No new files. Due date support extends the existing files in place — a date input in
+`index.html`, an `.task-item--overdue` style in `css/styles.css`, and `setDueDate`/`clearDueDate`/
+`isOverdue` added to `js/tasks.js` alongside the existing pure functions.
 
 ## Complexity Tracking
 

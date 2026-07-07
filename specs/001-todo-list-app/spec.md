@@ -4,9 +4,11 @@
 
 **Created**: 2026-07-06
 
+**Updated**: 2026-07-07 — added due dates and overdue highlighting
+
 **Status**: Draft
 
-**Input**: User description: "Build a simple to-do list web app. Users can add tasks, mark them as done, and delete them. Tasks should be saved so they don't disappear on refresh."
+**Input**: User description: "Build a simple to-do list web app. Users can add tasks, mark them as done, and delete them. Tasks should be saved so they don't disappear on refresh." Amendment: "Update the existing to-do spec: add the ability to set a due date on each task and highlight overdue tasks in red."
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -69,6 +71,25 @@ A user reloads the page or reopens the app and finds their task list exactly as 
 
 ---
 
+### User Story 5 - Set a Due Date and See Overdue Tasks (Priority: P2)
+
+A user gives a task a due date so they know when it needs to be done, and the app clearly flags any task that has fallen behind schedule so it stands out from the rest of the list.
+
+**Why this priority**: Adds real scheduling value on top of the core list, but the list is fully usable without it (P1/P2 CRUD stories already deliver value on their own).
+
+**Independent Test**: Can be fully tested by adding a task with a past due date and confirming it is highlighted in red, then confirming a task with a future (or no) due date is not highlighted.
+
+**Acceptance Scenarios**:
+
+1. **Given** a user is adding a new task, **When** they optionally set a due date, **Then** the task is saved and displayed with that due date.
+2. **Given** an existing task, **When** the user changes or clears its due date, **Then** the task reflects the new due date (or shows no due date) going forward.
+3. **Given** a task has a due date earlier than today and is not marked done, **When** the list is displayed, **Then** the task is visually highlighted in red as overdue.
+4. **Given** a task has a due date of today or in the future, **When** the list is displayed, **Then** the task is not highlighted as overdue.
+5. **Given** an overdue task is marked done, **When** the list is displayed, **Then** it is no longer highlighted as overdue.
+6. **Given** a task has no due date set, **When** the list is displayed, **Then** it is never highlighted as overdue.
+
+---
+
 ### Edge Cases
 
 - What happens when the user submits a task with only whitespace or no text? (Must not create a blank task.)
@@ -76,6 +97,9 @@ A user reloads the page or reopens the app and finds their task list exactly as 
 - What happens when a user adds a very long task description? (App should still display and save it without breaking layout or data.)
 - What happens when saved task data is missing or corrupted on load (e.g., first-ever visit)? (App should start with an empty list rather than erroring.)
 - What happens when the user deletes the last remaining task? (List returns to the empty state.)
+- What happens when a task's due date is exactly today? (Not treated as overdue until the day has fully passed.)
+- What happens when a due date is cleared from a previously overdue task? (Highlight is removed immediately.)
+- What happens when a done task's due date is in the past? (Not highlighted — completed tasks are never shown as overdue.)
 
 ## Requirements *(mandatory)*
 
@@ -90,10 +114,15 @@ A user reloads the page or reopens the app and finds their task list exactly as 
 - **FR-007**: System MUST display the full current task list, including each task's done/not-done status, whenever the app is loaded.
 - **FR-008**: System MUST preserve the order in which tasks were created when displaying the list.
 - **FR-009**: System MUST handle an empty or missing saved task list on first load by presenting an empty list rather than an error.
+- **FR-010**: Users MUST be able to optionally set a due date when adding a task.
+- **FR-011**: Users MUST be able to change or clear a task's due date at any time after it is created.
+- **FR-012**: System MUST visually highlight, in red, any task whose due date is earlier than the current date and which is not marked done.
+- **FR-013**: System MUST NOT highlight a task as overdue if it has no due date, is marked done, or its due date is today or in the future.
+- **FR-014**: System MUST persist each task's due date so it remains available after a page refresh or the app is reopened (extends FR-006).
 
 ### Key Entities
 
-- **Task**: A single to-do item. Key attributes: a text description, a done/not-done status, and a creation order/timestamp used to keep the list consistently ordered.
+- **Task**: A single to-do item. Key attributes: a text description, a done/not-done status, a creation order/timestamp used to keep the list consistently ordered, and an optional due date used to determine whether the task is overdue.
 
 ## Success Criteria *(mandatory)*
 
@@ -103,10 +132,14 @@ A user reloads the page or reopens the app and finds their task list exactly as 
 - **SC-002**: 100% of tasks and their done/not-done status remain correct and unchanged after a page refresh.
 - **SC-003**: A first-time user can add, complete, and delete a task without instructions, on the first attempt, at least 95% of the time.
 - **SC-004**: The saved task list is fully visible within 1 second of the app loading.
+- **SC-005**: A user can set a due date on a task in under 5 seconds.
+- **SC-006**: 100% of not-done tasks with a past due date are visually highlighted in red immediately whenever the list is displayed, including right after a refresh.
 
 ## Assumptions
 
 - Single-user use case: no login, accounts, or authentication are required for this version.
 - Persistence is local to the user's browser/device; syncing tasks across multiple devices is out of scope for this version.
-- Editing/renaming an existing task's text is out of scope for this version — users can delete and re-add instead.
-- Due dates, categories, priorities, and reminders are out of scope for this version.
+- Editing/renaming an existing task's text is out of scope for this version — users can delete and re-add instead. Due dates are the exception: they can be set, changed, or cleared at any time (see FR-011).
+- Due dates are date-only (no specific time of day) for this version.
+- "Overdue" is determined by comparing a task's due date to the user's local device date; no timezone conversion or server-side clock is required.
+- Categories, priorities, and reminders remain out of scope for this version.
