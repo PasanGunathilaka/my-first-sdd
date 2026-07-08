@@ -4,11 +4,11 @@
 
 **Created**: 2026-07-06
 
-**Updated**: 2026-07-07 — added due dates and overdue highlighting
+**Updated**: 2026-07-07 — added due dates and overdue highlighting; added priority levels and priority-based sorting
 
 **Status**: Draft
 
-**Input**: User description: "Build a simple to-do list web app. Users can add tasks, mark them as done, and delete them. Tasks should be saved so they don't disappear on refresh." Amendment: "Update the existing to-do spec: add the ability to set a due date on each task and highlight overdue tasks in red."
+**Input**: User description: "Build a simple to-do list web app. Users can add tasks, mark them as done, and delete them. Tasks should be saved so they don't disappear on refresh." Amendment 1: "Update the existing to-do spec: add the ability to set a due date on each task and highlight overdue tasks in red." Amendment 2: "Update the existing to-do spec: add a priority level (High, Medium, Low) to each task and sort the list so High priority tasks appear first."
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -90,6 +90,24 @@ A user gives a task a due date so they know when it needs to be done, and the ap
 
 ---
 
+### User Story 6 - Prioritize Tasks (Priority: P2)
+
+A user assigns an importance level to a task so the most important work is easy to spot, and the list automatically arranges itself with the most important tasks at the top.
+
+**Why this priority**: Adds triage value on top of the core list, but the list is fully usable without it (the CRUD and due-date stories already deliver value on their own).
+
+**Independent Test**: Can be fully tested by adding three tasks in any order with High, Medium, and Low priority set, and confirming the list displays with the High priority task first, then Medium, then Low, regardless of the order they were added in.
+
+**Acceptance Scenarios**:
+
+1. **Given** a user is adding or has added a task, **When** they set its priority to High, Medium, or Low, **Then** the task is saved and displayed with that priority.
+2. **Given** a user has not set a task's priority, **When** the task is created, **Then** it defaults to Medium priority.
+3. **Given** a list containing tasks of mixed priorities, **When** the list is displayed, **Then** High priority tasks appear before Medium priority tasks, which appear before Low priority tasks.
+4. **Given** two tasks share the same priority, **When** the list is displayed, **Then** they appear in the same relative order as before (creation order) among tasks of that priority.
+5. **Given** a user changes a task's priority, **When** the list is redisplayed, **Then** the task moves to its new priority group immediately.
+
+---
+
 ### Edge Cases
 
 - What happens when the user submits a task with only whitespace or no text? (Must not create a blank task.)
@@ -100,6 +118,9 @@ A user gives a task a due date so they know when it needs to be done, and the ap
 - What happens when a task's due date is exactly today? (Not treated as overdue until the day has fully passed.)
 - What happens when a due date is cleared from a previously overdue task? (Highlight is removed immediately.)
 - What happens when a done task's due date is in the past? (Not highlighted — completed tasks are never shown as overdue.)
+- What happens when all tasks share the same priority? (List order reduces to plain creation order, unaffected by sorting.)
+- What happens when a task's priority is changed while it is overdue or done? (Priority sort applies independently — overdue highlighting and done styling are unaffected by priority.)
+- What happens to a task saved before this amendment, with no stored priority? (Treated as Medium, the same default used for new tasks.)
 
 ## Requirements *(mandatory)*
 
@@ -119,10 +140,15 @@ A user gives a task a due date so they know when it needs to be done, and the ap
 - **FR-012**: System MUST visually highlight, in red, any task whose due date is earlier than the current date and which is not marked done.
 - **FR-013**: System MUST NOT highlight a task as overdue if it has no due date, is marked done, or its due date is today or in the future.
 - **FR-014**: System MUST persist each task's due date so it remains available after a page refresh or the app is reopened (extends FR-006).
+- **FR-015**: Users MUST be able to set a task's priority to High, Medium, or Low, at creation or at any later time.
+- **FR-016**: System MUST default a newly created task's priority to Medium when the user does not explicitly set one.
+- **FR-017**: System MUST display the task list sorted with High priority tasks first, then Medium, then Low; tasks sharing the same priority MUST retain their relative creation order (extends FR-008).
+- **FR-018**: System MUST persist each task's priority so it remains available, and the list remains correctly sorted, after a page refresh or the app is reopened (extends FR-006).
+- **FR-019**: System MUST treat any previously saved task with no stored priority as Medium priority.
 
 ### Key Entities
 
-- **Task**: A single to-do item. Key attributes: a text description, a done/not-done status, a creation order/timestamp used to keep the list consistently ordered, and an optional due date used to determine whether the task is overdue.
+- **Task**: A single to-do item. Key attributes: a text description, a done/not-done status, a creation order/timestamp used to keep the list consistently ordered, an optional due date used to determine whether the task is overdue, and a priority (High, Medium, or Low, defaulting to Medium) that determines display order alongside creation order as a tie-breaker.
 
 ## Success Criteria *(mandatory)*
 
@@ -134,12 +160,16 @@ A user gives a task a due date so they know when it needs to be done, and the ap
 - **SC-004**: The saved task list is fully visible within 1 second of the app loading.
 - **SC-005**: A user can set a due date on a task in under 5 seconds.
 - **SC-006**: 100% of not-done tasks with a past due date are visually highlighted in red immediately whenever the list is displayed, including right after a refresh.
+- **SC-007**: A user can set a task's priority in under 5 seconds.
+- **SC-008**: 100% of displayed task lists show High priority tasks before Medium, and Medium before Low, immediately upon load or refresh.
 
 ## Assumptions
 
 - Single-user use case: no login, accounts, or authentication are required for this version.
 - Persistence is local to the user's browser/device; syncing tasks across multiple devices is out of scope for this version.
-- Editing/renaming an existing task's text is out of scope for this version — users can delete and re-add instead. Due dates are the exception: they can be set, changed, or cleared at any time (see FR-011).
+- Editing/renaming an existing task's text is out of scope for this version — users can delete and re-add instead. Due dates and priority are the exception: both can be set, changed, or cleared/reset at any time (see FR-011, FR-015).
 - Due dates are date-only (no specific time of day) for this version.
 - "Overdue" is determined by comparing a task's due date to the user's local device date; no timezone conversion or server-side clock is required.
-- Categories, priorities, and reminders remain out of scope for this version.
+- Priority has exactly three fixed levels (High, Medium, Low); custom or numeric priority scales are out of scope for this version.
+- Priority-based sorting applies uniformly across done and not-done tasks; the list is not separately grouped by completion status.
+- Categories and reminders remain out of scope for this version.

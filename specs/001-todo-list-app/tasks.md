@@ -19,12 +19,18 @@ implementation and testing of each story.
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: Can run in parallel (different files, no dependencies)
-- **[Story]**: Which user story this task belongs to (US1, US2, US3, US4, US5)
+- **[Story]**: Which user story this task belongs to (US1, US2, US3, US4, US5, US6)
 - Paths are relative to the repository root (single static frontend project, no `src/` split — see plan.md)
 
-**Amendment (2026-07-07)**: User Story 5 (due dates + overdue highlighting) and its Polish tasks
+**Amendment 1 (2026-07-07)**: User Story 5 (due dates + overdue highlighting) and its Polish tasks
 were appended below as Phases 8-9. Existing task IDs (T001-T027) are unchanged and stay checked off
-— see plan.md's Amendment note and spec.md's User Story 5 for the source requirements.
+— see plan.md's Amendment 1 note and spec.md's User Story 5 for the source requirements.
+
+**Amendment 2 (2026-07-07)**: User Story 6 (priority levels + priority-based sorting) and its Polish
+tasks were appended below as Phases 10-11. Existing task IDs (T001-T038) are unchanged and stay
+checked off — see plan.md's Amendment 2 note and spec.md's User Story 6 for the source requirements.
+Sorting is display-only (see `sortTasksForDisplay` in `contracts/tasks-module-api.md`), so it does
+not touch or retest the storage-order guarantees already covered by T007-T038.
 
 ---
 
@@ -178,6 +184,42 @@ were appended below as Phases 8-9. Existing task IDs (T001-T027) are unchanged a
 
 ---
 
+## Phase 10: User Story 6 - Prioritize Tasks (Priority: P2)
+
+**Goal**: A user can set a task's priority (High/Medium/Low, defaulting to Medium), and the displayed list is always sorted High-first, then Medium, then Low, without changing the underlying creation order used for storage and the existing add/toggle/delete/due-date behavior.
+
+**Independent Test**: Add three tasks in any order with High, Medium, and Low priority set, and confirm the list displays High first, then Medium, then Low; change a task's priority and confirm it immediately moves to its new group.
+
+### Tests for User Story 6
+
+- [X] T039 [P] [US6] Unit tests for `setPriority(list, id, priority)` and the default priority in `tests/tasks.test.js`: `createTask` defaults a new task's `priority` to `"Medium"` (FR-016); `setPriority` sets `priority` to `"High"`/`"Medium"`/`"Low"` on the matching task, is a no-op for an unknown `id`, does not mutate the input array, preserves order (FR-015) — write these to FAIL first, per `contracts/tasks-module-api.md`
+- [X] T040 [P] [US6] Unit tests for `sortTasksForDisplay(list)` in `tests/tasks.test.js`: returns a new array ordered High before Medium before Low; preserves `createdAt` order as the tie-break within the same priority; does not mutate the input array; a list where every task shares one priority sorts to the original order (FR-017, Edge Cases: all tasks share the same priority) — write these to FAIL first, per `contracts/tasks-module-api.md`
+- [X] T041 [P] [US6] Unit tests for `parseStoredTasks` priority normalization in `tests/tasks.test.js`: a stored task with no `priority` field, or an invalid `priority` value, parses with `priority: "Medium"` (FR-019) — write these to FAIL first, per `contracts/tasks-module-api.md`
+
+### Implementation for User Story 6
+
+- [X] T042 [US6] Update `createTask` to default `priority: "Medium"`, and implement `setPriority(list, id, priority)`, in `js/tasks.js` per `contracts/tasks-module-api.md`, making T039 pass (depends on: T039)
+- [X] T043 [US6] Implement `sortTasksForDisplay(list)` in `js/tasks.js` per `contracts/tasks-module-api.md`, making T040 pass (depends on: T040)
+- [X] T044 [US6] Update `parseStoredTasks` in `js/tasks.js` to normalize any task with a missing or invalid `priority` field to `"Medium"`, making T041 pass (depends on: T041)
+- [X] T045 [US6] Add a priority `<select>` (High/Medium/Low, defaulting to Medium) to the add form in `index.html`, and render one per task (reflecting its current `priority`) in `renderTaskList` in `js/ui.js` (depends on: T004, T010)
+- [X] T046 [P] [US6] Add priority-tinted styles (e.g. `.task-item__priority--high`/`--medium`/`--low`) to `css/styles.css` (depends on: T002)
+- [X] T047 [US6] Update `js/app.js` to call `sortTasksForDisplay(tasks)` immediately before every `renderTaskList` call (initial load, add, toggle, delete, due-date change), passing the sorted copy into `renderTaskList` while `tasks` itself stays in storage/creation order for persistence and all mutations (depends on: T043, T035)
+- [X] T048 [US6] Wire the priority control in `js/ui.js`/`js/app.js`: on change, call `setPriority`, update the in-memory list, persist via `js/storage.js` `saveRaw` (FR-018), then re-render via the sorted view from T047 (depends on: T042, T045, T047, T005)
+
+**Checkpoint**: All six user stories are independently functional — tasks can be prioritized and the list sorts High-first, without regressing add/toggle/delete/due-date/persistence behavior.
+
+---
+
+## Phase 11: Polish & Cross-Cutting Concerns (Amendment 2)
+
+**Purpose**: Regression safety and final validation for the priority/sorting amendment
+
+- [X] T049 [P] Add/verify regression tests in `tests/tasks.test.js` confirming `addTask`, `toggleTask`, `deleteTask`, and `setDueDate` still return arrays in creation order — i.e. unaffected by `sortTasksForDisplay` (guards FR-008 against this amendment)
+- [X] T050 Run `node --test` and confirm every unit test — including the new T039-T041/T049 tests — passes
+- [X] T051 Manually execute the "Priority & sorting" scenario added to `quickstart.md` in a browser, including its explicit regression check against User Stories 1-5, and confirm expected outcomes
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -190,7 +232,9 @@ were appended below as Phases 8-9. Existing task IDs (T001-T027) are unchanged a
 - **User Story 4 (Phase 6)**: Depends on Foundational; independent of US2/US3 logic, only needs the storage wrapper (T005) and the app entry point stub (T006)
 - **Polish (Phase 7)**: Depends on all four original user stories being complete
 - **User Story 5 (Phase 8)**: Depends on Foundational only; reuses `renderTaskList` (T010) and `js/storage.js` (T005) but has no logic dependency on US2/US3/US4
-- **Polish — Amendment (Phase 9)**: Depends on User Story 5 (Phase 8) being complete
+- **Polish — Amendment 1 (Phase 9)**: Depends on User Story 5 (Phase 8) being complete
+- **User Story 6 (Phase 10)**: Depends on Foundational only; reuses `renderTaskList` (T010), `js/storage.js` (T005), and the today-date/render wiring from US5 (T035) for the shared render call-site, but has no logic dependency on US2/US3/US4/US5's core functions
+- **Polish — Amendment 2 (Phase 11)**: Depends on User Story 6 (Phase 10) being complete
 
 ### Within Each User Story
 
@@ -202,9 +246,11 @@ were appended below as Phases 8-9. Existing task IDs (T001-T027) are unchanged a
 
 - T002 and T003 (Setup) can run in parallel
 - T007 and T008 (US1 tests) can run in parallel with each other
-- Once Foundational (Phase 2) is done, the five stories' *test* tasks (T007/T008, T013, T017, T021, T028/T029) can all be written in parallel since each targets a distinct function in `js/tasks.js`
+- Once Foundational (Phase 2) is done, the six stories' *test* tasks (T007/T008, T013, T017, T021, T028/T029, T039/T040/T041) can all be written in parallel since each targets a distinct function in `js/tasks.js`
 - T028 and T029 (US5 tests) can run in parallel with each other
+- T039, T040, and T041 (US6 tests) can all run in parallel with each other
 - T033 (CSS rule) can run in parallel with T030/T031 (core logic) since they touch different files
+- T046 (priority CSS) can run in parallel with T042/T043/T044 (core logic) since they touch different files
 - Implementation tasks within a story are mostly sequential (core logic → UI → wiring) because they touch the same files in sequence
 
 ---
@@ -238,7 +284,9 @@ Task: "Unit tests for addTask(list, task) in tests/tasks.test.js"
 5. Add User Story 4 → validate → the full list now survives a page refresh
 6. Polish → validate every scenario in `quickstart.md`
 7. Add User Story 5 → validate → due dates can be set/cleared and overdue tasks are highlighted red
-8. Polish (Amendment) → validate the new `quickstart.md` due-date scenario and the done+overdue edge case
+8. Polish (Amendment 1) → validate the new `quickstart.md` due-date scenario and the done+overdue edge case
+9. Add User Story 6 → validate → tasks can be prioritized and the list sorts High-first, Medium, then Low
+10. Polish (Amendment 2) → validate the new `quickstart.md` priority/sorting scenario and its explicit US1-US5 regression check
 
 ---
 
@@ -248,4 +296,5 @@ Task: "Unit tests for addTask(list, task) in tests/tasks.test.js"
 - [Story] label maps each task to its user story for traceability back to spec.md
 - Commit after each task or logical group
 - Stop at any checkpoint to validate a story independently before continuing
-- Total: 38 tasks across Setup, Foundational, 5 user stories, and two Polish phases (27 original + 11 added in the 2026-07-07 due-date/overdue amendment)
+- Total: 51 tasks across Setup, Foundational, 6 user stories, and three Polish phases (27 original +
+  11 added in the due-date/overdue amendment + 13 added in the priority/sorting amendment, all on 2026-07-07)

@@ -8,6 +8,8 @@ function generateId() {
   return `${Date.now()}-${nextId}`;
 }
 
+const PRIORITY_RANK = { High: 0, Medium: 1, Low: 2 };
+
 export function createTask(text) {
   const trimmed = text.trim();
   if (trimmed === '') {
@@ -19,6 +21,7 @@ export function createTask(text) {
     done: false,
     createdAt: Date.now(),
     dueDate: null,
+    priority: 'Medium',
   };
 }
 
@@ -52,10 +55,10 @@ export function parseStoredTasks(raw) {
     return [];
   }
 
-  return parsed.map((task) => ({
-    dueDate: null,
-    ...task,
-  }));
+  return parsed.map((task) => {
+    const priority = PRIORITY_RANK.hasOwnProperty(task.priority) ? task.priority : 'Medium';
+    return { dueDate: null, ...task, priority };
+  });
 }
 
 export function setDueDate(list, id, dueDate) {
@@ -66,4 +69,17 @@ export function setDueDate(list, id, dueDate) {
 
 export function isOverdue(task, today) {
   return task.dueDate !== null && task.done === false && task.dueDate < today;
+}
+
+export function setPriority(list, id, priority) {
+  return list.map((task) =>
+    task.id === id ? { ...task, priority } : task
+  );
+}
+
+export function sortTasksForDisplay(list) {
+  return list.slice().sort((a, b) => {
+    const rankDiff = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+    return rankDiff !== 0 ? rankDiff : a.createdAt - b.createdAt;
+  });
 }

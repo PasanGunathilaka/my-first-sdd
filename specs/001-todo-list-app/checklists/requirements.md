@@ -3,6 +3,7 @@
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-07-06
 **Re-validated**: 2026-07-07 — after adding due dates and overdue highlighting (User Story 5, FR-010–FR-014, SC-005–SC-006)
+**Re-validated**: 2026-07-07 — after adding priority levels and priority-based sorting (User Story 6, FR-015–FR-019, SC-007–SC-008)
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -38,4 +39,8 @@
   reasonable defaults (date-only due dates, local-device-date overdue comparison, due dates remain
   editable even though task text is not) are documented in the Assumptions section — no
   [NEEDS CLARIFICATION] markers were needed.
+- Re-validated after the 2026-07-07 amendment (priority levels + priority-based sorting): still all
+  pass. New reasonable defaults (three fixed levels, Medium default, creation-order tie-break,
+  priority mutable like due dates, sort applies uniformly regardless of done/overdue status) are
+  documented in the Assumptions section — no [NEEDS CLARIFICATION] markers were needed.
 - Ready for `/speckit-clarify` (optional) or `/speckit-plan`.

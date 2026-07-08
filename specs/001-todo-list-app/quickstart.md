@@ -32,6 +32,14 @@ Follow these to confirm the feature works end-to-end (maps to spec.md User Stori
    it is not highlighted. Mark the overdue task done — confirm the red highlight disappears. Clear
    the due date from a still-overdue task — confirm the highlight disappears. Refresh the page —
    confirm the due dates and highlighting are unchanged (FR-014).
+6. **Priority & sorting** (US6): Add a Low priority task, then a High priority task, then a Medium
+   priority task (in that order) — confirm the list displays High, then Medium, then Low, regardless
+   of add order. Add a second High priority task — confirm it appears after the first High task but
+   before any Medium/Low task (creation-order tie-break). Change a Low task to High — confirm it
+   immediately moves to the top of the High group. Leave a task's priority unset — confirm it
+   defaults to and displays as Medium. Refresh the page — confirm every task's priority and the
+   overall sort order are unchanged; also re-check that due dates/overdue highlighting and done
+   status from the earlier scenarios are still correct (i.e. this feature did not regress US1-US5).
 
 ## Run Unit Tests
 
@@ -43,4 +51,5 @@ node --test
 ```
 
 Expected: all tests pass, covering `createTask`, `addTask`, `toggleTask`, `deleteTask`,
-`parseStoredTasks`, `setDueDate`, and `isOverdue` per the contract in `contracts/tasks-module-api.md`.
+`parseStoredTasks`, `setDueDate`, `isOverdue`, `setPriority`, and `sortTasksForDisplay` per the
+contract in `contracts/tasks-module-api.md`.

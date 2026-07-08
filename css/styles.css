@@ -66,6 +66,27 @@ h1 {
   font-size: 0.9rem;
 }
 
+.task-item__priority {
+  font-size: 0.85rem;
+  border-radius: 0.25rem;
+  padding: 0.15rem 0.3rem;
+}
+
+.task-item__priority--high {
+  background: #fdecea;
+  color: #c0392b;
+}
+
+.task-item__priority--medium {
+  background: #fef6e0;
+  color: #9a7d0a;
+}
+
+.task-item__priority--low {
+  background: #eaf4ea;
+  color: #2e7d32;
+}
+
 .task-item__delete {
   cursor: pointer;
 }

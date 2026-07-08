@@ -8,6 +8,8 @@ import {
   parseStoredTasks,
   setDueDate,
   isOverdue,
+  setPriority,
+  sortTasksForDisplay,
 } from '../js/tasks.js';
 
 test('createTask returns a not-done task for valid text', () => {
@@ -188,4 +190,90 @@ test('isOverdue is false when dueDate is exactly today', () => {
 test('isOverdue is false when dueDate is in the future', () => {
   const task = { ...createTask('Buy milk'), dueDate: '2026-07-10' };
   assert.equal(isOverdue(task, '2026-07-07'), false);
+});
+
+test('createTask defaults priority to Medium', () => {
+  const task = createTask('Buy milk');
+  assert.equal(task.priority, 'Medium');
+});
+
+test('setPriority sets priority on the matching task', () => {
+  const task = createTask('Buy milk');
+  const result = setPriority([task], task.id, 'High');
+  assert.equal(result[0].priority, 'High');
+});
+
+test('setPriority is a no-op for an unknown id', () => {
+  const task = createTask('Buy milk');
+  const list = [task];
+  const result = setPriority(list, 'unknown-id', 'High');
+  assert.deepEqual(result, list);
+});
+
+test('setPriority does not mutate the input array or task', () => {
+  const task = createTask('Buy milk');
+  const list = [task];
+  setPriority(list, task.id, 'High');
+  assert.equal(list[0].priority, 'Medium');
+  assert.equal(task.priority, 'Medium');
+});
+
+test('setPriority preserves order', () => {
+  const first = createTask('First');
+  const second = createTask('Second');
+  const list = [first, second];
+  const result = setPriority(list, second.id, 'High');
+  assert.deepEqual(result.map((t) => t.id), [first.id, second.id]);
+});
+
+test('sortTasksForDisplay orders High before Medium before Low', () => {
+  const low = { ...createTask('Low task'), priority: 'Low' };
+  const high = { ...createTask('High task'), priority: 'High' };
+  const medium = { ...createTask('Medium task'), priority: 'Medium' };
+  const result = sortTasksForDisplay([low, high, medium]);
+  assert.deepEqual(result.map((t) => t.priority), ['High', 'Medium', 'Low']);
+});
+
+test('sortTasksForDisplay preserves createdAt order within the same priority', () => {
+  const first = { ...createTask('First'), priority: 'High', createdAt: 1 };
+  const second = { ...createTask('Second'), priority: 'High', createdAt: 2 };
+  const result = sortTasksForDisplay([second, first]);
+  assert.deepEqual(result.map((t) => t.text), ['First', 'Second']);
+});
+
+test('sortTasksForDisplay does not mutate the input array', () => {
+  const low = { ...createTask('Low task'), priority: 'Low' };
+  const high = { ...createTask('High task'), priority: 'High' };
+  const list = [low, high];
+  sortTasksForDisplay(list);
+  assert.deepEqual(list, [low, high]);
+});
+
+test('sortTasksForDisplay leaves order unchanged when all tasks share the same priority', () => {
+  const first = createTask('First');
+  const second = createTask('Second');
+  const third = createTask('Third');
+  const result = sortTasksForDisplay([first, second, third]);
+  assert.deepEqual(result.map((t) => t.text), ['First', 'Second', 'Third']);
+});
+
+test('parseStoredTasks normalizes a missing priority field to Medium', () => {
+  const raw = JSON.stringify([{ id: '1', text: 'Buy milk', done: false, createdAt: 1, dueDate: null }]);
+  assert.equal(parseStoredTasks(raw)[0].priority, 'Medium');
+});
+
+test('parseStoredTasks normalizes an invalid priority value to Medium', () => {
+  const raw = JSON.stringify([{ id: '1', text: 'Buy milk', done: false, createdAt: 1, dueDate: null, priority: 'Urgent' }]);
+  assert.equal(parseStoredTasks(raw)[0].priority, 'Medium');
+});
+
+test('addTask, toggleTask, deleteTask, and setDueDate remain unaffected by priority sorting', () => {
+  const first = createTask('First');
+  const second = createTask('Second');
+  let list = addTask(addTask([], first), second);
+  list = toggleTask(list, first.id);
+  list = setDueDate(list, second.id, '2026-07-10');
+  const afterDelete = deleteTask(list, first.id);
+  assert.deepEqual(list.map((t) => t.id), [first.id, second.id]);
+  assert.deepEqual(afterDelete.map((t) => t.id), [second.id]);
 });

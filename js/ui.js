@@ -42,6 +42,18 @@ export function renderTaskList(tasks, today) {
     dueDateInput.setAttribute('aria-label', `Due date for "${task.text}"`);
     item.appendChild(dueDateInput);
 
+    const priorityInput = document.createElement('select');
+    priorityInput.className = `task-item__priority task-item__priority--${task.priority.toLowerCase()}`;
+    priorityInput.setAttribute('aria-label', `Priority for "${task.text}"`);
+    for (const level of ['High', 'Medium', 'Low']) {
+      const option = document.createElement('option');
+      option.value = level;
+      option.textContent = level;
+      option.selected = level === task.priority;
+      priorityInput.appendChild(option);
+    }
+    item.appendChild(priorityInput);
+
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
     deleteButton.className = 'task-item__delete';

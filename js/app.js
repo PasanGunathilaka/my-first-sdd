@@ -6,6 +6,8 @@ import {
   deleteTask,
   parseStoredTasks,
   setDueDate,
+  setPriority,
+  sortTasksForDisplay,
 } from './tasks.js';
 import { loadRaw, saveRaw } from './storage.js';
 
@@ -20,7 +22,7 @@ function getTodayString() {
 let tasks = parseStoredTasks(loadRaw());
 
 function render() {
-  renderTaskList(tasks, getTodayString());
+  renderTaskList(sortTasksForDisplay(tasks), getTodayString());
 }
 
 render();
@@ -28,6 +30,7 @@ render();
 const form = document.getElementById('task-form');
 const input = document.getElementById('task-input');
 const dueDateInput = document.getElementById('task-due-date-input');
+const priorityInput = document.getElementById('task-priority-input');
 const list = document.getElementById('task-list');
 
 function persist() {
@@ -46,9 +49,11 @@ form.addEventListener('submit', (event) => {
   if (dueDateInput.value !== '') {
     tasks = setDueDate(tasks, task.id, dueDateInput.value);
   }
+  tasks = setPriority(tasks, task.id, priorityInput.value);
 
   input.value = '';
   dueDateInput.value = '';
+  priorityInput.value = 'Medium';
   render();
   persist();
 });
@@ -68,6 +73,13 @@ list.addEventListener('change', (event) => {
 
   if (event.target.classList.contains('task-item__due-date')) {
     tasks = setDueDate(tasks, id, event.target.value === '' ? null : event.target.value);
+    render();
+    persist();
+    return;
+  }
+
+  if (event.target.classList.contains('task-item__priority')) {
+    tasks = setPriority(tasks, id, event.target.value);
     render();
     persist();
   }

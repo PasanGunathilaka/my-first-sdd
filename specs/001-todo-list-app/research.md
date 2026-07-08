@@ -54,3 +54,23 @@ objects aren't directly JSON-serializable/comparable the same way and add timezo
 no benefit at this scope (date-only, no time-of-day per spec Assumptions). A date-handling library
 (e.g. `date-fns`, `dayjs`) — rejected, unnecessary dependency for a single same-day-boundary string
 comparison; violates "no frameworks"/Simplicity for no real gain.
+
+## Decision (Amendment 2026-07-07): Priority as a fixed-enum string field, sorted via a numeric rank map at render time only
+
+**Rationale**: User explicitly asked to default new/legacy tasks to Medium and sort High-first
+without breaking existing due-date/overdue/persistence behavior. Storing `priority` as one of the
+literal strings `"High" | "Medium" | "Low"` keeps it JSON-serializable and directly readable in
+`localStorage`, matching the existing schema style (same pattern as `dueDate`). A small
+`{ High: 0, Medium: 1, Low: 2 }` rank map inside a pure `sortTasksForDisplay(list)` function drives
+a `list.slice().sort(...)` comparator by `[rank, createdAt]` (copies before sorting, per the
+project's ES2020+ target — no `Array.prototype.toSorted`) — no sorting library needed for a
+3-value enum. Applying the sort **only** at render time (never persisting the sorted order, never
+reordering the in-memory/stored array) means `addTask`/`toggleTask`/`deleteTask`/`setDueDate` and
+the storage schema are completely unaffected — the existing 29 unit tests and their ordering
+assertions (FR-008) keep passing unmodified.
+
+**Alternatives considered**: Persisting tasks in sorted order (re-sorting the stored array on every
+mutation) — rejected, it would silently change what FR-008 ("preserve creation order") means and
+risks breaking existing tests/behavior for no benefit, since display-time sorting achieves the same
+visible outcome. A numeric priority scale (e.g. 1-5) — rejected, spec fixes exactly three named
+levels; a wider scale adds complexity/ambiguity with no requirement driving it.
