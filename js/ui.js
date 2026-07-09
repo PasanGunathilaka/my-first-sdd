@@ -1,13 +1,19 @@
 import { isOverdue } from './tasks.js';
 
-export function renderTaskList(tasks, today) {
+const EMPTY_STATE_MESSAGE = {
+  all: 'No tasks yet — add one above.',
+  active: 'No active tasks.',
+  completed: 'No completed tasks.',
+};
+
+export function renderTaskList(tasks, today, filter = 'all') {
   const list = document.getElementById('task-list');
   list.innerHTML = '';
 
   if (tasks.length === 0) {
     const empty = document.createElement('li');
     empty.className = 'empty-state';
-    empty.textContent = 'No tasks yet — add one above.';
+    empty.textContent = EMPTY_STATE_MESSAGE[filter] ?? EMPTY_STATE_MESSAGE.all;
     list.appendChild(empty);
     return;
   }

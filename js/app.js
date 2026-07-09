@@ -25,7 +25,7 @@ let currentFilter = 'all';
 
 function render() {
   const visibleTasks = filterTasksForDisplay(sortTasksForDisplay(tasks), currentFilter);
-  renderTaskList(visibleTasks, getTodayString());
+  renderTaskList(visibleTasks, getTodayString(), currentFilter);
 
   for (const button of filters.querySelectorAll('.task-filter')) {
     button.classList.toggle('task-filter--active', button.dataset.filter === currentFilter);
