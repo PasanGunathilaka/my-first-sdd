@@ -77,6 +77,16 @@ export function setPriority(list, id, priority) {
   );
 }
 
+export function filterTasksForDisplay(list, filter) {
+  if (filter === 'active') {
+    return list.filter((task) => task.done === false);
+  }
+  if (filter === 'completed') {
+    return list.filter((task) => task.done === true);
+  }
+  return list.slice();
+}
+
 export function sortTasksForDisplay(list) {
   return list.slice().sort((a, b) => {
     const rankDiff = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];

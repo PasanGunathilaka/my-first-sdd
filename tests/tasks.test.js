@@ -10,6 +10,7 @@ import {
   isOverdue,
   setPriority,
   sortTasksForDisplay,
+  filterTasksForDisplay,
 } from '../js/tasks.js';
 
 test('createTask returns a not-done task for valid text', () => {
@@ -276,4 +277,53 @@ test('addTask, toggleTask, deleteTask, and setDueDate remain unaffected by prior
   const afterDelete = deleteTask(list, first.id);
   assert.deepEqual(list.map((t) => t.id), [first.id, second.id]);
   assert.deepEqual(afterDelete.map((t) => t.id), [second.id]);
+});
+
+test('filterTasksForDisplay returns every task unchanged for "all"', () => {
+  const active = createTask('Active task');
+  const done = { ...createTask('Done task'), done: true };
+  const result = filterTasksForDisplay([active, done], 'all');
+  assert.deepEqual(result, [active, done]);
+});
+
+test('filterTasksForDisplay returns only not-done tasks for "active"', () => {
+  const active = createTask('Active task');
+  const done = { ...createTask('Done task'), done: true };
+  const result = filterTasksForDisplay([active, done], 'active');
+  assert.deepEqual(result, [active]);
+});
+
+test('filterTasksForDisplay returns only done tasks for "completed"', () => {
+  const active = createTask('Active task');
+  const done = { ...createTask('Done task'), done: true };
+  const result = filterTasksForDisplay([active, done], 'completed');
+  assert.deepEqual(result, [done]);
+});
+
+test('filterTasksForDisplay returns [] for an empty list regardless of filter', () => {
+  assert.deepEqual(filterTasksForDisplay([], 'all'), []);
+  assert.deepEqual(filterTasksForDisplay([], 'active'), []);
+  assert.deepEqual(filterTasksForDisplay([], 'completed'), []);
+});
+
+test('filterTasksForDisplay preserves the relative order of matching tasks', () => {
+  const first = { ...createTask('First'), done: true };
+  const second = createTask('Second');
+  const third = { ...createTask('Third'), done: true };
+  const result = filterTasksForDisplay([first, second, third], 'completed');
+  assert.deepEqual(result.map((t) => t.text), ['First', 'Third']);
+});
+
+test('filterTasksForDisplay does not mutate the input array', () => {
+  const active = createTask('Active task');
+  const done = { ...createTask('Done task'), done: true };
+  const list = [active, done];
+  filterTasksForDisplay(list, 'active');
+  assert.deepEqual(list, [active, done]);
+});
+
+test('filterTasksForDisplay returns a new array, not the same reference', () => {
+  const list = [createTask('Task')];
+  const result = filterTasksForDisplay(list, 'all');
+  assert.notStrictEqual(result, list);
 });
