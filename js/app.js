@@ -9,8 +9,9 @@ import {
   setPriority,
   sortTasksForDisplay,
   filterTasksForDisplay,
+  normalizeFilter,
 } from './tasks.js';
-import { loadRaw, saveRaw } from './storage.js';
+import { loadRaw, saveRaw, loadFilterRaw, saveFilterRaw } from './storage.js';
 
 function getTodayString() {
   const now = new Date();
@@ -21,7 +22,7 @@ function getTodayString() {
 }
 
 let tasks = parseStoredTasks(loadRaw());
-let currentFilter = 'all';
+let currentFilter = normalizeFilter(loadFilterRaw());
 
 function render() {
   const visibleTasks = filterTasksForDisplay(sortTasksForDisplay(tasks), currentFilter);
@@ -47,6 +48,7 @@ filters.addEventListener('click', (event) => {
   }
 
   currentFilter = event.target.dataset.filter;
+  saveFilterRaw(currentFilter);
   render();
 });
 
