@@ -11,6 +11,7 @@ import {
   setPriority,
   sortTasksForDisplay,
   filterTasksForDisplay,
+  normalizeFilter,
 } from '../js/tasks.js';
 
 test('createTask returns a not-done task for valid text', () => {
@@ -326,4 +327,31 @@ test('filterTasksForDisplay returns a new array, not the same reference', () => 
   const list = [createTask('Task')];
   const result = filterTasksForDisplay(list, 'all');
   assert.notStrictEqual(result, list);
+});
+
+test('normalizeFilter passes through each known filter value unchanged', () => {
+  assert.equal(normalizeFilter('all'), 'all');
+  assert.equal(normalizeFilter('active'), 'active');
+  assert.equal(normalizeFilter('completed'), 'completed');
+});
+
+test('normalizeFilter falls back to "all" for null', () => {
+  assert.equal(normalizeFilter(null), 'all');
+});
+
+test('normalizeFilter falls back to "all" for undefined', () => {
+  assert.equal(normalizeFilter(undefined), 'all');
+});
+
+test('normalizeFilter falls back to "all" for an empty string', () => {
+  assert.equal(normalizeFilter(''), 'all');
+});
+
+test('normalizeFilter falls back to "all" for an unrecognized string', () => {
+  assert.equal(normalizeFilter('archived'), 'all');
+});
+
+test('normalizeFilter falls back to "all" for a non-string value', () => {
+  assert.equal(normalizeFilter(42), 'all');
+  assert.equal(normalizeFilter({}), 'all');
 });

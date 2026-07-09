@@ -87,6 +87,12 @@ export function filterTasksForDisplay(list, filter) {
   return list.slice();
 }
 
+const KNOWN_FILTERS = new Set(['all', 'active', 'completed']);
+
+export function normalizeFilter(value) {
+  return KNOWN_FILTERS.has(value) ? value : 'all';
+}
+
 export function sortTasksForDisplay(list) {
   return list.slice().sort((a, b) => {
     const rankDiff = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
