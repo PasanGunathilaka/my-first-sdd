@@ -8,6 +8,7 @@ import {
   setDueDate,
   setPriority,
   sortTasksForDisplay,
+  filterTasksForDisplay,
 } from './tasks.js';
 import { loadRaw, saveRaw } from './storage.js';
 
@@ -20,18 +21,34 @@ function getTodayString() {
 }
 
 let tasks = parseStoredTasks(loadRaw());
+let currentFilter = 'all';
 
 function render() {
-  renderTaskList(sortTasksForDisplay(tasks), getTodayString());
-}
+  const visibleTasks = filterTasksForDisplay(sortTasksForDisplay(tasks), currentFilter);
+  renderTaskList(visibleTasks, getTodayString());
 
-render();
+  for (const button of filters.querySelectorAll('.task-filter')) {
+    button.classList.toggle('task-filter--active', button.dataset.filter === currentFilter);
+  }
+}
 
 const form = document.getElementById('task-form');
 const input = document.getElementById('task-input');
 const dueDateInput = document.getElementById('task-due-date-input');
 const priorityInput = document.getElementById('task-priority-input');
 const list = document.getElementById('task-list');
+const filters = document.getElementById('task-filters');
+
+render();
+
+filters.addEventListener('click', (event) => {
+  if (!event.target.classList.contains('task-filter')) {
+    return;
+  }
+
+  currentFilter = event.target.dataset.filter;
+  render();
+});
 
 function persist() {
   saveRaw(JSON.stringify(tasks));
